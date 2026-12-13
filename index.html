@@ -14,28 +14,36 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script>
+        try {
+            if (sessionStorage.getItem('xmasGreetHidden') === '1') {
+                document.documentElement.classList.add('xmas-greet-off');
+            }
+        } catch (e) {}
+    </script>
     
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        'cairo': ['Cairo', 'sans-serif'],
-                        'inter': ['Inter', 'sans-serif'],
+                        'tajawal': ['Tajawal', 'sans-serif'],
+                        'reem': ['"Reem Kufi"', 'Tajawal', 'sans-serif'],
+                        'playfair': ['"Playfair Display"', 'serif'],
                     },
                     colors: {
                         primary: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            300: '#93c5fd',
-                            400: '#60a5fa',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
+                            50: '#FFF5F5',
+                            100: '#F7E6E8',
+                            200: '#F0D4D7',
+                            300: '#E5CFCC',
+                            400: '#D9475A',
+                            500: '#C42338',
+                            600: '#B0182A',
+                            700: '#7A0E1C',
+                            800: '#5C0B16',
+                            900: '#2A1215',
                         }
                     }
                 }
@@ -52,18 +60,20 @@
             font-feature-settings: "lnum" 1;
         }
         
-        [dir="rtl"] body {
-            font-family: 'Cairo', sans-serif;
+        body {
+            font-family: 'Tajawal', system-ui, sans-serif;
+            background: #FBF6F1;
+            color: #2A1215;
         }
-        
-        [dir="ltr"] body {
-            font-family: 'Inter', sans-serif;
+
+        h1, h2, .xmas-display {
+            font-family: 'Reem Kufi', 'Tajawal', sans-serif;
         }
         
         /* Loading Animation */
         .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #3b82f6;
+            border: 4px solid #F7E6E8;
+            border-top: 4px solid #B0182A;
             border-radius: 50%;
             width: 50px;
             height: 50px;
@@ -85,29 +95,32 @@
         }
         
         .sidebar-item:hover {
-            background-color: rgba(59, 130, 246, 0.1);
+            background-color: #FFF5F5;
+            color: #7A0E1C;
         }
         
         .sidebar-item.active {
-            background-color: rgba(59, 130, 246, 0.15);
-            border-right: 3px solid #3b82f6;
+            background-color: #F7E6E8;
+            color: #7A0E1C;
+            border-right: 3px solid #B0182A;
         }
         
         [dir="ltr"] .sidebar-item.active {
             border-right: none;
-            border-left: 3px solid #3b82f6;
+            border-left: 3px solid #B0182A;
         }
         
         /* Cards */
         .card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            transition: box-shadow 0.2s ease;
+            background: #FFFFFF;
+            border: 1px solid #F0E2DF;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(42, 18, 21, 0.04);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
         }
         
         .card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 16px 36px rgba(42, 18, 21, 0.08);
         }
         
         /* Status Colors */
@@ -134,9 +147,9 @@
             gap: 1rem;
             flex-wrap: wrap;
             padding: 0.75rem 1rem;
-            background: linear-gradient(90deg, #1d4ed8, #2563eb);
+            background: #B0182A;
             color: white;
-            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 4px 16px rgba(176, 24, 42, 0.35);
             text-align: center;
         }
         #app-update-banner.show {
@@ -144,7 +157,7 @@
         }
         #app-update-banner button {
             background: white;
-            color: #1d4ed8;
+            color: #7A0E1C;
             font-weight: 700;
             padding: 0.4rem 1rem;
             border-radius: 0.5rem;
@@ -154,15 +167,15 @@
         #app-update-banner button:hover {
             background: #eff6ff;
         }
-        body.has-app-update #app {
-            padding-top: 3.25rem;
-        }
-        body.has-app-update header {
+        body.has-app-update #app-chrome {
             top: 3.25rem;
         }
         body.has-app-update #sidebar {
-            top: calc(4rem + 3.25rem);
-            height: calc(100vh - 4rem - 3.25rem);
+            top: calc(var(--xmas-chrome) + 3.25rem);
+            height: calc(100vh - var(--xmas-chrome) - 3.25rem);
+        }
+        body.has-app-update #app > main {
+            padding-top: calc(var(--xmas-chrome) + 3.25rem) !important;
         }
         
         /* Attendance Colors */
@@ -231,7 +244,7 @@
             font-size: 0.875rem;
             transition: background 0.15s;
         }
-        .report-employee-dropdown .dropdown-item:hover { background: #eff6ff; }
+        .report-employee-dropdown .dropdown-item:hover { background: #FFF5F5; }
         .report-employee-dropdown .dropdown-item.no-results { color: #9ca3af; cursor: default; }
 
         /* Dropdown */
@@ -258,7 +271,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
+            background: rgba(42, 18, 21, 0.55);
             z-index: 9999;
             align-items: center;
             justify-content: center;
@@ -270,7 +283,8 @@
         
         .modal-content {
             background: white;
-            border-radius: 12px;
+            border: 1px solid #F0E2DF;
+            border-radius: 24px;
             max-width: 500px;
             width: 90%;
             max-height: 90vh;
@@ -383,7 +397,7 @@
         .toast-success { background: #10b981; }
         .toast-error { background: #ef4444; }
         .toast-warning { background: #f59e0b; }
-        .toast-info { background: #3b82f6; }
+        .toast-info { background: #B0182A; }
         
         @keyframes slideUp {
             from { opacity: 0; transform: translate(-50%, 20px); }
@@ -408,8 +422,8 @@
         }
         
         .tab-btn.active {
-            border-bottom-color: #3b82f6;
-            color: #3b82f6;
+            border-bottom-color: #B0182A;
+            color: #B0182A;
         }
         
         .tab-content {
@@ -419,31 +433,453 @@
         .tab-content.active {
             display: block;
         }
+
+        /* ── حلة الميلاد ── */
+        :root {
+            --xmas-red: #B0182A;
+            --xmas-red-deep: #7A0E1C;
+            --xmas-ink: #2A1215;
+            --xmas-muted: #6E5558;
+            --xmas-cream: #FBF6F1;
+            --xmas-line: #F0E2DF;
+            --xmas-holly: #1E5B3A;
+            --xmas-gold: #E9C46A;
+            --xmas-chrome: 140px;
+        }
+        html.xmas-greet-off { --xmas-chrome: 84px; }
+        html.xmas-greet-off #xmas-greet { display: none; }
+
+        #app-chrome {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+        }
+        #sidebar {
+            top: var(--xmas-chrome);
+            height: calc(100vh - var(--xmas-chrome));
+            background: #FFFFFF;
+            border-inline-start: 1px solid var(--xmas-line);
+            box-shadow: none;
+        }
+        #app > main {
+            padding-top: var(--xmas-chrome) !important;
+            background: var(--xmas-cream);
+        }
+
+        .xmas-header {
+            height: 76px;
+            padding: 0 20px;
+            background: var(--xmas-red);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .xmas-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .xmas-word {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 22px;
+            line-height: 1;
+            letter-spacing: -0.01em;
+        }
+        .xmas-rule {
+            width: 1px;
+            height: 28px;
+            background: rgba(255,255,255,0.4);
+            flex: 0 0 auto;
+        }
+        .xmas-system {
+            font-size: 17px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        #page-title {
+            color: rgba(255,255,255,0.86);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        @media (min-width: 901px) {
+            .xmas-page { display: none; }
+        }
+        .xmas-header button,
+        .xmas-header .xmas-icon-btn {
+            color: #FFFFFF;
+        }
+        .xmas-header .xmas-icon-btn:hover,
+        .xmas-header button:hover {
+            background: rgba(255,255,255,0.14);
+        }
+        .xmas-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+        .xmas-logout {
+            min-height: 40px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.55);
+            background: transparent;
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .xmas-logout:hover { background: rgba(255,255,255,0.16); }
+        .xmas-stripe {
+            height: 8px;
+            background: repeating-linear-gradient(-45deg, #B0182A 0 10px, #FFFFFF 10px 20px);
+        }
+        .xmas-greet {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 56px;
+            padding: 8px 20px;
+            background: #FFF5F5;
+            border-bottom: 1px solid var(--xmas-line);
+            color: var(--xmas-red-deep);
+        }
+        .xmas-greet p {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+        .xmas-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--xmas-red);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .xmas-badge.ghost {
+            background: #FFFFFF;
+            color: var(--xmas-red-deep);
+            border: 1px solid #E5CFCC;
+        }
+        .xmas-side-note {
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 16px;
+            background: #FFF5F5;
+            border: 1px solid var(--xmas-line);
+        }
+        .xmas-side-note small {
+            display: block;
+            margin-top: 8px;
+            color: var(--xmas-muted);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .xmas-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 28px;
+            background: var(--xmas-red);
+            color: #FFFFFF;
+            padding: 32px 36px;
+            margin-bottom: 24px;
+            min-height: 180px;
+        }
+        .xmas-hero .snowdots {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.18) 1.5px, transparent 2px);
+            background-size: 26px 26px;
+            pointer-events: none;
+        }
+        .xmas-hero-copy { position: relative; z-index: 1; max-width: 720px; display: flex; flex-direction: column; gap: 10px; }
+        .xmas-hero h2 {
+            margin: 0;
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .xmas-hero p { margin: 0; font-size: 18px; line-height: 1.5; color: #FFE9EB; }
+        .xmas-hero-mark {
+            position: absolute;
+            inset-inline-end: 28px;
+            bottom: -8px;
+            opacity: 0.95;
+            pointer-events: none;
+        }
+
+        #login-screen.xmas-login {
+            background:
+                radial-gradient(rgba(255,255,255,0.16) 1.4px, transparent 2px) 0 0 / 22px 22px,
+                #B0182A;
+        }
+        .xmas-login-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            box-shadow: 0 30px 80px rgba(42, 18, 21, 0.35);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        #login-btn, .bg-primary-600 {
+            border-radius: 12px;
+        }
+
+        .xmas-splash {
+            background: #B0182A;
+            color: #FFFFFF;
+            overflow: hidden;
+        }
+        .xmas-splash.xmas-splash-out {
+            animation: xmas-splash-out .42s ease forwards;
+        }
+        @keyframes xmas-splash-out {
+            to { opacity: 0; visibility: hidden; }
+        }
+        .xmas-flake {
+            position: absolute;
+            top: -12px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            pointer-events: none;
+            animation-name: xmas-fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        @keyframes xmas-fall {
+            from { transform: translate3d(0, -16px, 0); }
+            to { transform: translate3d(18px, 105vh, 0); }
+        }
+        .xmas-orn-row {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 54px;
+            pointer-events: none;
+        }
+        .xmas-orn {
+            position: relative;
+            width: 22px;
+            height: 22px;
+            margin-top: var(--drop, 42px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff, var(--c, #fff) 42%, rgba(0,0,0,.18));
+            box-shadow: 0 10px 16px rgba(42,18,21,.18);
+            animation: xmas-sway 3.4s ease-in-out infinite;
+            animation-delay: var(--d, 0s);
+        }
+        .xmas-orn::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            width: 1.5px;
+            height: var(--drop, 42px);
+            background: rgba(255,255,255,0.55);
+        }
+        .xmas-orn::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: -7px;
+            width: 10px;
+            height: 6px;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            background: var(--xmas-gold);
+        }
+        @keyframes xmas-sway {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .xmas-splash-bar {
+            width: 36%;
+            height: 100%;
+            border-radius: 999px;
+            background: repeating-linear-gradient(-45deg, #FFFFFF 0 10px, #F4C7CB 10px 20px);
+            background-size: 28px 28px;
+            animation: xmas-bar 1s linear infinite, xmas-bar-grow 2.8s ease-in-out infinite alternate;
+        }
+        @keyframes xmas-bar { to { background-position: 28px 0; } }
+        @keyframes xmas-bar-grow { from { width: 28%; } to { width: 78%; } }
+        .xmas-hills {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 120px;
+            pointer-events: none;
+        }
+        .xmas-tree {
+            position: absolute;
+            bottom: 36px;
+            width: 150px;
+            height: auto;
+            z-index: 1;
+            filter: drop-shadow(0 12px 16px rgba(42,18,21,.2));
+        }
+        .xmas-tree.left { left: 4%; }
+        .xmas-tree.right { right: 4%; }
+        .xmas-bulb { transform-box: fill-box; transform-origin: center; animation: xmas-bulb 2.4s ease-in-out infinite; }
+        @keyframes xmas-bulb {
+            0%, 100% { opacity: 1; }
+            45% { opacity: .35; }
+            60% { opacity: 1; }
+        }
+        .xmas-pill {
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.14);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .xmas-pill:hover { background: rgba(255,255,255,0.28); }
+        @media (max-width: 900px) {
+            .xmas-tree, .xmas-header .xmas-system, .xmas-header .xmas-word, .xmas-header .xmas-rule { display: none; }
+            .xmas-hero { padding: 24px; }
+            .xmas-hero h2 { font-size: 30px; }
+            .xmas-hero-mark { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .xmas-flake, .xmas-orn, .xmas-splash-bar, .xmas-bulb, .xmas-splash.xmas-splash-out {
+                animation: none;
+            }
+        }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="min-h-screen">
     
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <!-- شاشة التحميل -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <div id="loading-screen" class="fixed inset-0 bg-white flex flex-col items-center justify-center z-50">
-        <div class="loader mb-4"></div>
-        <p id="loading-text" class="text-gray-600">جاري التحميل...</p>
+    <div id="loading-screen" class="xmas-splash fixed inset-0 z-50 flex flex-col items-center justify-center">
+        <div id="xmas-snow" aria-hidden="true" class="absolute inset-0 pointer-events-none"></div>
+        <div class="xmas-orn-row" aria-hidden="true">
+            <span class="xmas-orn" style="--c:#FFFFFF;--drop:28px;--d:0s"></span>
+            <span class="xmas-orn" style="--c:#E9C46A;--drop:52px;--d:-.4s"></span>
+            <span class="xmas-orn" style="--c:#F7D6D9;--drop:18px;--d:-.8s"></span>
+            <span class="xmas-orn" style="--c:#2E7A50;--drop:64px;--d:-1.2s"></span>
+            <span class="xmas-orn" style="--c:#FFFFFF;--drop:36px;--d:-1.6s"></span>
+            <span class="xmas-orn" style="--c:#E9C46A;--drop:22px;--d:-2s"></span>
+            <span class="xmas-orn" style="--c:#F7D6D9;--drop:58px;--d:-.2s"></span>
+        </div>
+        <div class="absolute top-7 left-8 right-8 z-10 flex items-center justify-between gap-4">
+            <button type="button" id="splash-lang" class="xmas-pill" onclick="toggleLanguage()">English</button>
+            <button type="button" class="xmas-pill" onclick="skipXmasSplash()">
+                <span data-translate="xmasSkip">تخطي</span>
+            </button>
+        </div>
+        <div class="relative z-10 flex flex-col items-center text-center gap-4 px-6" style="padding-top:72px;padding-bottom:120px;max-width:680px">
+            <svg width="148" height="148" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" fill="none" stroke="#2E7A50" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"></circle>
+                <circle cx="100" cy="100" r="78" fill="none" stroke="#1E5B3A" stroke-width="26"></circle>
+                <circle cx="100" cy="100" r="78" fill="none" stroke="#2E7A50" stroke-width="14" stroke-dasharray="6 9" stroke-linecap="round"></circle>
+                <g fill="#E9C46A">
+                    <circle cx="173" cy="127" r="6"></circle>
+                    <circle cx="27" cy="127" r="6"></circle>
+                    <circle cx="73" cy="27" r="6"></circle>
+                    <circle cx="127" cy="27" r="6"></circle>
+                </g>
+                <circle cx="100" cy="100" r="56" fill="#FFFFFF"></circle>
+                <text x="100" y="118" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-weight="700" font-size="78" fill="#B0182A">R</text>
+            </svg>
+            <div>
+                <div lang="en" dir="ltr" class="xmas-word" style="font-size:56px;line-height:1">Rosemary</div>
+                <div lang="en" dir="ltr" style="margin-top:6px;font-size:12px;letter-spacing:.38em;font-weight:700">SOFTWARE SOLUTIONS</div>
+                <div style="margin-top:4px;font-size:18px;font-weight:500">روزميري للحلول البرمجية</div>
+            </div>
+            <h1 data-translate="xmasSplashTitle" class="xmas-display" style="margin:8px 0 0;font-size:46px;font-weight:700;line-height:1.2">عيد ميلاد مجيد</h1>
+            <p data-translate="xmasSplashLead" style="margin:0;font-size:18px;line-height:1.55;color:#FFE9EB">وكل عام وأنتم بخير — نظام الحضور والانصراف يرتدي حلة العيد</p>
+            <div style="width:min(360px,80vw);margin-top:8px">
+                <div role="progressbar" aria-label="جارٍ التحميل" style="height:14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);overflow:hidden">
+                    <div id="xmas-splash-bar" class="xmas-splash-bar"></div>
+                </div>
+                <p id="xmas-splash-wait" data-translate="xmasSplashWait" style="margin:8px 0 0;font-size:15px;color:#FFE9EB">جارٍ تجهيز النظام…</p>
+            </div>
+        </div>
+        <svg class="xmas-tree left" viewBox="0 0 160 220" aria-hidden="true">
+            <ellipse cx="80" cy="208" rx="46" ry="6" fill="#000" opacity=".15"></ellipse>
+            <path d="M80 12 L98 48 H88 L112 82 H98 L124 122 H104 L132 168 H28 L56 122 H36 L62 82 H48 L72 48 H62 Z" fill="#123D24"></path>
+            <path d="M80 22 L96 52 H88 L108 84 H96 L118 120 H100 L126 162 H34 L60 120 H42 L64 84 H52 L72 52 H64 Z" fill="#1E5B3A"></path>
+            <path d="M80 36 L92 60 H86 L102 88 H92 L110 118 H96 L116 154 H44 L64 118 H50 L68 88 H58 L74 60 H68 Z" fill="#2E7A50"></path>
+            <rect x="70" y="162" width="20" height="28" rx="2" fill="#7A4A26"></rect>
+            <path d="M58 168 h44 l-3 10 h-38 z" fill="#B0182A"></path>
+            <path d="M58 168 h44 l-1 3 h-42 z" fill="#E9C46A"></path>
+            <circle cx="80" cy="16" r="7" fill="#F2C94C"></circle>
+            <circle class="xmas-bulb" cx="62" cy="78" r="5" fill="#D3162A"></circle>
+            <circle class="xmas-bulb" cx="98" cy="96" r="5" fill="#E2B341" style="animation-delay:-.6s"></circle>
+            <circle class="xmas-bulb" cx="74" cy="118" r="4.5" fill="#F4F6FA" style="animation-delay:-1.1s"></circle>
+            <circle class="xmas-bulb" cx="108" cy="132" r="5" fill="#48B8FF" style="animation-delay:-1.6s"></circle>
+            <circle class="xmas-bulb" cx="52" cy="140" r="4.5" fill="#E2B341" style="animation-delay:-.3s"></circle>
+        </svg>
+        <svg class="xmas-tree right" viewBox="0 0 160 220" aria-hidden="true">
+            <ellipse cx="80" cy="208" rx="46" ry="6" fill="#000" opacity=".15"></ellipse>
+            <path d="M80 12 L98 48 H88 L112 82 H98 L124 122 H104 L132 168 H28 L56 122 H36 L62 82 H48 L72 48 H62 Z" fill="#123D24"></path>
+            <path d="M80 22 L96 52 H88 L108 84 H96 L118 120 H100 L126 162 H34 L60 120 H42 L64 84 H52 L72 52 H64 Z" fill="#1E5B3A"></path>
+            <path d="M80 36 L92 60 H86 L102 88 H92 L110 118 H96 L116 154 H44 L64 118 H50 L68 88 H58 L74 60 H68 Z" fill="#2E7A50"></path>
+            <rect x="70" y="162" width="20" height="28" rx="2" fill="#7A4A26"></rect>
+            <path d="M58 168 h44 l-3 10 h-38 z" fill="#B0182A"></path>
+            <path d="M58 168 h44 l-1 3 h-42 z" fill="#E9C46A"></path>
+            <circle cx="80" cy="16" r="7" fill="#F2C94C"></circle>
+            <circle class="xmas-bulb" cx="62" cy="78" r="5" fill="#E2B341"></circle>
+            <circle class="xmas-bulb" cx="98" cy="96" r="5" fill="#D3162A" style="animation-delay:-.7s"></circle>
+            <circle class="xmas-bulb" cx="74" cy="118" r="4.5" fill="#48B8FF" style="animation-delay:-1.3s"></circle>
+            <circle class="xmas-bulb" cx="108" cy="132" r="5" fill="#F4F6FA" style="animation-delay:-1.8s"></circle>
+            <circle class="xmas-bulb" cx="52" cy="140" r="4.5" fill="#D3162A" style="animation-delay:-.2s"></circle>
+        </svg>
+        <svg class="xmas-hills" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 78 C 240 132, 480 24, 720 68 C 960 112, 1200 28, 1440 76 L1440 140 L0 140 Z" fill="#F4D5D8"></path>
+            <path d="M0 98 C 280 46, 620 128, 920 78 C 1140 48, 1300 112, 1440 90 L1440 140 L0 140 Z" fill="#FBF6F1"></path>
+        </svg>
+        <p class="absolute bottom-3 left-0 right-0 z-10 text-center text-sm" style="color:#7A0E1C">© 2026 · فريق روزميري للحلول البرمجية</p>
     </div>
     
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <!-- شاشة تسجيل الدخول -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <div id="login-screen" class="hidden fixed inset-0 bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4">
+    <div id="login-screen" class="xmas-login hidden fixed inset-0 flex items-center justify-center px-4">
+        <div class="xmas-login-card p-8 w-full max-w-md">
             <div class="text-center mb-8">
-                <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                    </svg>
-                </div>
-                <h1 id="login-title" class="text-2xl font-bold text-gray-800">نظام الحضور والانصراف</h1>
-                <p id="login-subtitle" class="text-gray-500 mt-2">تسجيل الدخول للمتابعة</p>
+                <svg class="mx-auto mb-4" width="72" height="72" viewBox="0 0 200 200" aria-hidden="true">
+                    <circle cx="100" cy="100" r="78" fill="none" stroke="#1E5B3A" stroke-width="28"></circle>
+                    <circle cx="100" cy="100" r="78" fill="none" stroke="#2E7A50" stroke-width="14" stroke-dasharray="6 9" stroke-linecap="round"></circle>
+                    <g fill="#E9C46A">
+                        <circle cx="173" cy="127" r="8"></circle>
+                        <circle cx="27" cy="127" r="8"></circle>
+                        <circle cx="73" cy="27" r="8"></circle>
+                        <circle cx="127" cy="27" r="8"></circle>
+                    </g>
+                    <circle cx="100" cy="100" r="54" fill="#FFFFFF"></circle>
+                    <text x="100" y="118" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-weight="700" font-size="76" fill="#B0182A">R</text>
+                </svg>
+                <div lang="en" dir="ltr" class="xmas-word" style="color:#B0182A;font-size:28px">Rosemary</div>
+                <h1 id="login-title" class="xmas-display text-2xl font-bold mt-2" style="color:#2A1215">نظام الحضور والانصراف</h1>
+                <p id="login-subtitle" class="mt-2" style="color:#6E5558">تسجيل الدخول للمتابعة</p>
             </div>
             
             <form id="login-form" class="space-y-4">
@@ -473,7 +909,7 @@
                 <div id="login-error" class="hidden text-red-500 text-sm text-center"></div>
                 
                 <button type="submit" id="login-btn"
-                        class="w-full bg-primary-600 text-white py-3 rounded-lg font-medium hover:bg-primary-700 transition flex items-center justify-center gap-2">
+                        class="w-full bg-primary-600 text-white py-3 font-bold hover:bg-primary-700 transition flex items-center justify-center gap-2" style="border-radius:14px;min-height:50px">
                     <span id="login-btn-text">تسجيل الدخول</span>
                     <svg id="login-spinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -484,7 +920,7 @@
             
             <!-- Language Toggle -->
             <div class="mt-6 text-center">
-                <button onclick="toggleLanguage()" class="text-sm text-gray-500 hover:text-primary-600 transition">
+                <button onclick="toggleLanguage()" class="text-sm font-bold transition" style="color:#7A0E1C">
                     <span id="lang-toggle-text">English</span> 🌐
                 </button>
             </div>
@@ -496,36 +932,38 @@
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <div id="app" class="hidden">
         
-        <!-- الشريط العلوي -->
-        <header class="bg-white shadow-sm fixed top-0 left-0 right-0 z-40 h-16">
-            <div class="flex items-center justify-between h-full px-4">
-                <!-- القائمة والعنوان -->
-                <div class="flex items-center gap-4">
-                    <button onclick="toggleSidebar()" class="p-2 hover:bg-gray-100 rounded-lg lg:hidden">
+        <div id="app-chrome">
+            <header class="xmas-header">
+                <div class="xmas-brand">
+                    <button onclick="toggleSidebar()" class="xmas-icon-btn p-2 rounded-xl lg:hidden" aria-label="القائمة">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
-                    <h1 id="page-title" class="text-xl font-bold text-gray-800">لوحة التحكم</h1>
+                    <svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true">
+                        <circle cx="100" cy="100" r="78" fill="none" stroke="#1E5B3A" stroke-width="30"></circle>
+                        <circle cx="100" cy="100" r="78" fill="none" stroke="#2E7A50" stroke-width="16" stroke-dasharray="6 9" stroke-linecap="round"></circle>
+                        <g fill="#E9C46A"><circle cx="173" cy="127" r="9"></circle><circle cx="27" cy="127" r="9"></circle><circle cx="73" cy="27" r="9"></circle><circle cx="127" cy="27" r="9"></circle></g>
+                        <circle cx="100" cy="100" r="56" fill="#FFFFFF"></circle>
+                        <text x="100" y="118" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-weight="700" font-size="78" fill="#B0182A">R</text>
+                    </svg>
+                    <span class="xmas-word" lang="en" dir="ltr">Rosemary</span>
+                    <span class="xmas-rule" aria-hidden="true"></span>
+                    <span class="xmas-system" data-translate="loginTitle">نظام الحضور والانصراف</span>
+                    <span id="page-title" class="xmas-page">لوحة التحكم</span>
                 </div>
-                
-                <!-- الأدوات -->
-                <div class="flex items-center gap-4">
-                    <!-- تبديل اللغة -->
-                    <button onclick="toggleLanguage()" class="p-2 hover:bg-gray-100 rounded-lg text-sm font-medium text-gray-600">
-                        🌐 <span id="current-lang">AR</span>
+                <div class="flex items-center gap-2">
+                    <span class="xmas-badge ghost hidden lg:inline-flex" data-translate="xmasEdition">إصدار الميلاد · 2027</span>
+                    <button onclick="toggleLanguage()" class="xmas-icon-btn p-2 rounded-xl text-sm font-bold">
+                        <span id="current-lang">AR</span>
                     </button>
-                    
-                    <!-- الإشعارات -->
                     <div class="relative dropdown">
-                        <button onclick="toggleNotifications()" class="p-2 hover:bg-gray-100 rounded-lg relative">
-                            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button onclick="toggleNotifications()" class="xmas-icon-btn p-2 rounded-xl relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
                             </svg>
                             <span id="notification-count" class="notification-badge hidden">0</span>
                         </button>
-                        
-                        <!-- قائمة الإشعارات -->
                         <div id="notifications-dropdown" class="dropdown-content left-0 mt-2 w-80">
                             <div class="p-4 border-b">
                                 <h3 id="notifications-title" class="font-bold">الإشعارات</h3>
@@ -535,28 +973,41 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- المستخدم -->
                     <div class="relative dropdown">
-                        <button onclick="toggleUserMenu()" class="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg">
-                            <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
-                                <span id="user-avatar" class="text-primary-600 font-bold text-sm">م</span>
-                            </div>
-                            <span id="user-name" class="hidden md:block text-sm font-medium text-gray-700">المدير</span>
+                        <button onclick="toggleUserMenu()" class="xmas-icon-btn flex items-center gap-2 p-1.5 rounded-xl">
+                            <span class="xmas-avatar"><span id="user-avatar">م</span></span>
+                            <span id="user-name" class="hidden md:block text-sm font-bold">المدير</span>
                         </button>
-                        
                         <div id="user-dropdown" class="dropdown-content left-0 mt-2 w-48">
                             <a href="#" onclick="showPage('settings')" class="block px-4 py-2 hover:bg-gray-100" data-translate="settings">الإعدادات</a>
                             <hr class="my-1">
                             <a href="#" onclick="logout()" class="block px-4 py-2 hover:bg-gray-100 text-red-600" data-translate="logout">تسجيل الخروج</a>
                         </div>
                     </div>
+                    <button type="button" class="xmas-logout hidden sm:inline-flex" onclick="logout()" data-translate="xmasExit">خروج</button>
                 </div>
+            </header>
+            <div class="xmas-stripe" aria-hidden="true"></div>
+            <div id="xmas-greet" class="xmas-greet">
+                <div class="flex items-center gap-3 min-w-0">
+                    <svg width="28" height="36" viewBox="0 0 160 220" aria-hidden="true">
+                        <path d="M80 12 L98 48 H88 L112 82 H98 L124 122 H104 L132 168 H28 L56 122 H36 L62 82 H48 L72 48 H62 Z" fill="#123D24"></path>
+                        <path d="M80 28 L94 58 H86 L106 90 H94 L116 128 H44 L66 90 H54 L74 58 H66 Z" fill="#1E5B3A"></path>
+                        <rect x="70" y="168" width="20" height="24" fill="#7A4A26"></rect>
+                        <circle cx="80" cy="16" r="7" fill="#F2C94C"></circle>
+                        <circle cx="64" cy="86" r="5" fill="#D3162A"></circle>
+                        <circle cx="98" cy="110" r="5" fill="#E2B341"></circle>
+                    </svg>
+                    <p data-translate="xmasGreet">عيد ميلاد مجيد! فريق روزميري يتمنى لكم موسماً سعيداً وعاماً جديداً مليئاً بالإنجاز</p>
+                </div>
+                <button type="button" onclick="dismissXmasGreet()" aria-label="إغلاق التهنئة" class="shrink-0" style="width:44px;height:44px;border-radius:12px;color:#7A0E1C">
+                    <svg class="mx-auto" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
             </div>
-        </header>
+        </div>
         
         <!-- القائمة الجانبية -->
-        <aside id="sidebar" class="sidebar fixed top-16 right-0 h-[calc(100vh-4rem)] w-64 bg-white shadow-lg z-30 transform lg:translate-x-0 translate-x-full">
+        <aside id="sidebar" class="sidebar fixed right-0 w-64 z-30 transform lg:translate-x-0 translate-x-full overflow-y-auto">
             <nav class="p-4 space-y-2">
                 <a href="#" onclick="showPage('dashboard')" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700" data-page="dashboard">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -641,6 +1092,10 @@
                     </svg>
                     <span data-translate="settings">الإعدادات</span>
                 </a>
+                <div class="xmas-side-note">
+                    <span class="xmas-badge" data-translate="xmasEdition">إصدار الميلاد · 2027</span>
+                    <small data-translate="xmasSideNote">المظهر موسمي فقط، وبيانات الحضور كما هي.</small>
+                </div>
             </nav>
         </aside>
         
@@ -648,7 +1103,7 @@
         <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden" onclick="toggleSidebar()"></div>
         
         <!-- المحتوى الرئيسي -->
-        <main class="lg:mr-64 pt-16 min-h-screen">
+        <main class="lg:mr-64 min-h-screen">
             <div class="p-6">
                 <!-- صفحة لوحة التحكم -->
                 <div id="page-dashboard" class="page-content">
@@ -1231,7 +1686,16 @@
             vehicleDailyWage: "الأجر اليومي للآلية",
             vehicleMonthlyWage: "الأجر الشهري للآلية",
             vehicleWagesReport: "تقرير أجور الآليات",
-            includeInactiveInReport: "إظهار غير النشطين في التقرير"
+            includeInactiveInReport: "إظهار غير النشطين في التقرير",
+            xmasSplashTitle: "عيد ميلاد مجيد",
+            xmasSplashLead: "وكل عام وأنتم بخير — نظام الحضور والانصراف يرتدي حلة العيد",
+            xmasSplashWait: "جارٍ تجهيز النظام…",
+            xmasSkip: "تخطي",
+            xmasGreet: "عيد ميلاد مجيد! فريق روزميري يتمنى لكم موسماً سعيداً وعاماً جديداً مليئاً بالإنجاز",
+            xmasEdition: "إصدار الميلاد · 2027",
+            xmasExit: "خروج",
+            xmasSideNote: "المظهر موسمي فقط، وبيانات الحضور كما هي.",
+            xmasHeroLine: "عيد ميلاد مجيد وكل عام وأنتم بخير، من فريق روزميري"
         },
         en: {
             // Menus
@@ -1613,7 +2077,16 @@
             vehicleDailyWage: "Vehicle Daily Wage",
             vehicleMonthlyWage: "Vehicle Monthly Wage",
             vehicleWagesReport: "Vehicle Wages Report",
-            includeInactiveInReport: "Include inactive in report"
+            includeInactiveInReport: "Include inactive in report",
+            xmasSplashTitle: "Merry Christmas",
+            xmasSplashLead: "And a happy new year — the attendance system is dressed for the season",
+            xmasSplashWait: "Preparing the system…",
+            xmasSkip: "Skip",
+            xmasGreet: "Merry Christmas! The Rosemary team wishes you a joyful season and a new year full of achievement",
+            xmasEdition: "Christmas edition · 2027",
+            xmasExit: "Sign out",
+            xmasSideNote: "Seasonal appearance only. Attendance data is unchanged.",
+            xmasHeroLine: "Merry Christmas and a happy new year, from the Rosemary team"
         }
     };
 
@@ -1731,6 +2204,9 @@
         // تحديث زر اللغة
         document.getElementById('current-lang').textContent = currentLanguage.toUpperCase();
         document.getElementById('lang-toggle-text').textContent = currentLanguage === 'ar' ? 'English' : 'العربية';
+        const splashLang = document.getElementById('splash-lang');
+        if (splashLang) splashLang.textContent = currentLanguage === 'ar' ? 'English' : 'العربية';
+        syncXmasChrome();
         
         // تحديث عنوان الصفحة
         document.getElementById('page-title').textContent = t(currentPage);
@@ -2207,6 +2683,7 @@
             
             // عرض لوحة التحكم
             showPage('dashboard');
+            requestAnimationFrame(syncXmasChrome);
             showUpdateNoticeOnce();
             
             return true;
@@ -2660,6 +3137,24 @@
                 `).join('');
             
             container.innerHTML = `
+                <section class="xmas-hero">
+                    <div class="snowdots" aria-hidden="true"></div>
+                    <div class="xmas-hero-copy">
+                        <span class="xmas-badge ghost" style="align-self:flex-start;background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)">${t('xmasEdition')}</span>
+                        <h2>${t('loginTitle')}</h2>
+                        <p>${t('xmasHeroLine')}</p>
+                    </div>
+                    <svg class="xmas-hero-mark" width="120" height="156" viewBox="0 0 160 220" aria-hidden="true">
+                        <path d="M80 12 L98 48 H88 L112 82 H98 L124 122 H104 L132 168 H28 L56 122 H36 L62 82 H48 L72 48 H62 Z" fill="#0B2A18"></path>
+                        <path d="M80 24 L96 54 H88 L108 86 H96 L118 124 H42 L64 86 H52 L72 54 H64 Z" fill="#1E5B3A"></path>
+                        <path d="M80 40 L92 66 H86 L102 94 H92 L110 128 H50 L68 94 H58 L74 66 H68 Z" fill="#2E7A50"></path>
+                        <rect x="70" y="168" width="20" height="26" fill="#7A4A26"></rect>
+                        <circle cx="80" cy="16" r="8" fill="#F2C94C"></circle>
+                        <circle cx="62" cy="88" r="6" fill="#FF8A8F"></circle>
+                        <circle cx="100" cy="108" r="6" fill="#E9C46A"></circle>
+                        <circle cx="78" cy="132" r="5" fill="#FFFFFF"></circle>
+                    </svg>
+                </section>
                 <!-- إحصائيات سريعة -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                     <div class="card p-6">
@@ -2668,8 +3163,8 @@
                                 <p class="text-gray-500 text-sm">${t('activeProjects')}</p>
                                 <p class="text-3xl font-bold text-gray-800 mt-1">${stats.projects}</p>
                             </div>
-                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:#F7E6E8">
+                                <svg class="w-6 h-6" style="color:#B0182A" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                 </svg>
                             </div>
@@ -2682,8 +3177,8 @@
                                 <p class="text-gray-500 text-sm">${t('totalEmployees')}</p>
                                 <p class="text-3xl font-bold text-gray-800 mt-1">${stats.employees}</p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:#E7F1EA">
+                                <svg class="w-6 h-6" style="color:#1E5B3A" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                                 </svg>
                             </div>
@@ -2696,8 +3191,8 @@
                                 <p class="text-gray-500 text-sm">${t('totalVehicles')}</p>
                                 <p class="text-3xl font-bold text-gray-800 mt-1">${stats.vehicles}</p>
                             </div>
-                            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                                <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:#F8EFC8">
+                                <svg class="w-6 h-6" style="color:#7C5A12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
                                 </svg>
                             </div>
@@ -11942,11 +12437,81 @@
     // بدء التطبيق
     // ═══════════════════════════════════════════════════════════════════════
     
+    let xmasSplashStarted = Date.now();
+    let xmasSplashSkipped = false;
+    let xmasSplashDone = false;
+    let xmasSplashTimer = null;
+
+    function initXmasSnow() {
+        const host = document.getElementById('xmas-snow');
+        if (!host || host.childElementCount) return;
+        const rand = (i, n) => {
+            const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453;
+            return x - Math.floor(x);
+        };
+        for (let i = 0; i < 36; i++) {
+            const flake = document.createElement('span');
+            flake.className = 'xmas-flake';
+            const size = (3 + rand(i, 2) * 6).toFixed(1);
+            flake.style.left = (rand(i, 1) * 100).toFixed(1) + '%';
+            flake.style.width = size + 'px';
+            flake.style.height = size + 'px';
+            flake.style.opacity = (0.45 + rand(i, 3) * 0.5).toFixed(2);
+            flake.style.animationDuration = (9 + rand(i, 4) * 10).toFixed(1) + 's';
+            flake.style.animationDelay = '-' + (rand(i, 5) * 18).toFixed(1) + 's';
+            host.appendChild(flake);
+        }
+    }
+
+    function syncXmasChrome() {
+        const chrome = document.getElementById('app-chrome');
+        if (!chrome) return;
+        document.documentElement.style.setProperty('--xmas-chrome', chrome.offsetHeight + 'px');
+    }
+
+    function dismissXmasGreet() {
+        document.documentElement.classList.add('xmas-greet-off');
+        try { sessionStorage.setItem('xmasGreetHidden', '1'); } catch (e) {}
+        requestAnimationFrame(syncXmasChrome);
+    }
+
+    function finishXmasSplash() {
+        const el = document.getElementById('loading-screen');
+        if (!el || xmasSplashDone) return;
+        const wait = xmasSplashSkipped ? 0 : Math.max(0, 1200 - (Date.now() - xmasSplashStarted));
+        const bar = document.getElementById('xmas-splash-bar');
+        clearTimeout(xmasSplashTimer);
+        xmasSplashTimer = setTimeout(() => {
+            if (bar) {
+                bar.style.animation = 'none';
+                bar.style.width = '100%';
+            }
+            el.classList.add('xmas-splash-out');
+            setTimeout(() => {
+                el.classList.add('hidden');
+                xmasSplashDone = true;
+            }, 420);
+        }, wait);
+    }
+
+    function skipXmasSplash() {
+        xmasSplashSkipped = true;
+        finishXmasSplash();
+    }
+
     async function initializeApp() {
         // تطبيق اللغة المحفوظة
         document.documentElement.lang = currentLanguage;
         document.documentElement.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
         updateTranslations();
+        initXmasSnow();
+        syncXmasChrome();
+        window.addEventListener('resize', syncXmasChrome);
+        if (window.ResizeObserver) {
+            const chrome = document.getElementById('app-chrome');
+            if (chrome) new ResizeObserver(syncXmasChrome).observe(chrome);
+        }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncXmasChrome);
         
         try {
             // التحقق من وجود المدير
@@ -11954,7 +12519,7 @@
             
             // مراقبة حالة المصادقة
             auth.onAuthStateChanged(async (user) => {
-                document.getElementById('loading-screen').classList.add('hidden');
+                finishXmasSplash();
                 
                 if (user) {
                     // المستخدم مسجل دخوله
@@ -11978,6 +12543,7 @@
                             updateUIForUser();
                             document.getElementById('app').classList.remove('hidden');
                             showPage('dashboard');
+                            requestAnimationFrame(syncXmasChrome);
                             showUpdateNoticeOnce();
                         } else {
                             // بيانات المستخدم غير موجودة
@@ -11996,7 +12562,7 @@
             
         } catch (error) {
             console.error('Error initializing app:', error);
-            document.getElementById('loading-screen').classList.add('hidden');
+            finishXmasSplash();
             document.getElementById('login-screen').classList.remove('hidden');
         }
     }
